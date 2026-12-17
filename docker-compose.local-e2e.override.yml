@@ -1,0 +1,23 @@
+services:
+  postgres:
+    container_name: fixforward-local-e2e-postgres
+    ports: !override
+      - "127.0.0.1:25433:5432"
+  rabbitmq:
+    container_name: fixforward-local-e2e-rabbitmq
+    ports: !override
+      - "127.0.0.1:25772:5672"
+      - "127.0.0.1:25773:15672"
+  minio:
+    container_name: fixforward-local-e2e-minio
+    ports: !override
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+    volumes: !override
+      - fixforward-local-e2e-minio-data:/data
+  product-service:
+    ports: !override
+      - "127.0.0.1:18082:8082"
+
+volumes:
+  fixforward-local-e2e-minio-data:
