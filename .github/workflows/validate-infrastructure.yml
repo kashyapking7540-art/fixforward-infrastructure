@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: FixForward/fixforward-identity-service
-          ref: codex/document-ai-oauth-client
+          ref: main
           path: fullstack-checkouts/fixforward-identity-service
 
       - name: Checkout API Gateway
@@ -81,8 +81,8 @@ jobs:
       - name: Checkout Booking and Job Service
         uses: actions/checkout@v4
         with:
-          repository: FixForward/fixforward-booking-job-service
-          ref: codex/full-stack-clean-build
+          repository: kashyapking7540-art/r6-fixforward-booking-job-service
+          ref: fix/repair-completion-listener-injection
           path: fullstack-checkouts/fixforward-booking-job-service
 
       - name: Checkout Notification Service
@@ -131,6 +131,15 @@ jobs:
           docker compose --env-file .env -f docker-compose.yml -f docker-compose.full.yml --profile core config --quiet
           docker compose --env-file .env -f docker-compose.yml -f docker-compose.full.yml --profile full config --quiet
 
+      - name: Scan infrastructure images
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
       - name: Build and start the complete application stack
         run: >-
           docker compose --parallel 1 --env-file .env
@@ -141,7 +150,13 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 12 --retry-delay 5 http://127.0.0.1:8086/actuator/health/readiness
           curl --fail --silent --show-error --retry 12 --retry-delay 5 http://127.0.0.1:8089/health
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 http://127.0.0.1:8089/api/v1/identity/health
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 http://127.0.0.1:8089/oauth2/jwks
           docker compose --env-file .env -f docker-compose.yml -f docker-compose.full.yml --profile full ps
+
+      - name: Run Gateway load smoke
+        shell: pwsh
+        run: ./scripts/load-smoke.ps1 -BaseUrl http://127.0.0.1:8086 -Requests 100
 
       - name: Collect full-stack diagnostics
         if: failure()
@@ -158,5 +173,11 @@ jobs:
 
       - name: Stop full-stack containers and remove ephemeral data
         if: always()
-        run: docker compose --env-file .env -f docker-compose.yml -f docker-compose.full.yml --profile full down --volumes --remove-orphans
+        shell: bash
+        run: |
+          if [ -f .env ]; then
+            docker compose --env-file .env -f docker-compose.yml -f docker-compose.full.yml --profile full down --volumes --remove-orphans
+          else
+            echo "Skipping Compose cleanup because .env was not created."
+          fi
 

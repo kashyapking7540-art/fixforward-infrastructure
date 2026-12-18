@@ -48,6 +48,9 @@ services:
       DB_PORT: 5432
       DB_USERNAME: ${APP_DB_USERNAME:-fixforward}
       DB_PASSWORD: ${APP_DB_PASSWORD:-change_me}
+      FIXFORWARD_ADMIN_EMAIL: ${FIXFORWARD_ADMIN_EMAIL:-}
+      FIXFORWARD_ADMIN_FULL_NAME: ${FIXFORWARD_ADMIN_FULL_NAME:-FixForward Administrator}
+      FIXFORWARD_ADMIN_PASSWORD: ${FIXFORWARD_ADMIN_PASSWORD:-}
       JWT_SECRET: local-only-not-used-for-rs256
       JWT_PRIVATE_KEY: ${OAUTH2_RSA_PRIVATE_KEY_BASE64}
       JWT_PUBLIC_KEY: ${OAUTH2_RSA_PUBLIC_KEY_BASE64}
@@ -326,6 +329,7 @@ services:
       QUOTATION_SERVICE_URL: http://quotation-service:8085
       REPAIR_REQUEST_SERVICE_URL: http://repair-request-service:8080
       PRODUCT_SERVICE_URL: http://product-service:8082
+      PRODUCT_PASSPORT_CONSUMER_ENABLED: "true"
     depends_on:
       postgres: {condition: service_healthy}
       postgres-bootstrap: {condition: service_completed_successfully}
@@ -398,7 +402,7 @@ services:
     build:
       context: ${FIXFORWARD_SOURCE_ROOT:-./fullstack-checkouts}/fixforward-frontend
       args:
-        VITE_API_BASE_URL: http://localhost:${GATEWAY_PORT:-8086}
+        VITE_API_BASE_URL: ""
     ports: ["127.0.0.1:${FRONTEND_PORT:-8089}:80"]
     depends_on:
       api-gateway: {condition: service_healthy}
