@@ -58,3 +58,8 @@ services:
 volumes:
   postgres_data:
   rabbitmq_data:
+
+networks:
+  default:
+    name: fixforward-local
+    driver: bridge

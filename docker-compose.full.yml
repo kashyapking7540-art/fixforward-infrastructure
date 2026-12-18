@@ -402,7 +402,7 @@ services:
     build:
       context: ${FIXFORWARD_SOURCE_ROOT:-./fullstack-checkouts}/fixforward-frontend
       args:
-        VITE_API_BASE_URL: http://localhost:${GATEWAY_PORT:-8086}
+        VITE_API_BASE_URL: ""
     ports: ["127.0.0.1:${FRONTEND_PORT:-8089}:80"]
     depends_on:
       api-gateway: {condition: service_healthy}

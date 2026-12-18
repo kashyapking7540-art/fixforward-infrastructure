@@ -47,7 +47,7 @@ The core profile starts the customer/provider foundation (Identity, Gateway, Pro
 | RabbitMQ AMQP / management | localhost:5672 / http://localhost:15672 |
 | Silo S3 API / console | http://localhost:9000 / http://localhost:9001 |
 
-The frontend points to the Gateway. The Gateway routes to service names on the Compose network. Internal JWT issuer and JWKS URLs use Identity's Compose network address. Document Service uses the local Silo bucket provisioned by the one-shot minio-bucket-init service.
+The frontend uses same-origin `/api/` and `/oauth2/` paths; its Nginx server proxies these to the Gateway on the Compose network. The Gateway routes to service names on that same network. Internal JWT issuer and JWKS URLs use Identity's Compose network address. Document Service uses the local Silo bucket provisioned by the one-shot minio-bucket-init service.
 
 ## Manage the stack
 
